@@ -456,15 +456,15 @@ const seg=(p,a,b)=>clamp((p-a)/(b-a));
 const ease=t=>t*t*(3-2*t);
 const lerp=(a,b,t)=>a+(b-a)*t;
 
-// jar keyframes: p, x(vw), y(svh), rotateZ(deg), scale, flipX(deg end-over-end)
+// jar keyframes: p, x(vw), y(svh), rotateZ(deg), scale, flipX(deg, one full tumble)
 const KEYS=[
   [0.00,  0, 14,   0, .78,   0],
-  [0.16,  4,  4,  -6, .95, 120],
-  [0.34,  0,  0,   8, 1.02, 230],
-  [0.52, -2, -2, -46, 1.12, 360],
-  [0.70,  2,  2, -78, 1.02, 500],
-  [0.86,  6,  4, -84,  .94, 640],
-  [1.00,  8,  6, -80,  .90, 720],
+  [0.16,  4,  4,  -6, .95, 110],
+  [0.34,  0,  0,   8, 1.02, 200],
+  [0.52, -2, -2, -46, 1.12, 330],
+  [0.70,  2,  2, -72, 1.04, 360],
+  [0.86,  6,  4, -82,  .95, 360],
+  [1.00,  8,  6, -80,  .90, 360],
 ];
 function keyAt(p){
   for(let i=0;i<KEYS.length-1;i++){
@@ -491,7 +491,10 @@ function render(){
   const mobile=innerWidth<=760;
   let [x,y,rot,scale,flip]=keyAt(p);
   if(mobile){x*=0.4;}
-  jar.style.transform=`translate(calc(-50% + ${x}vw),calc(-50% + ${y}svh)) rotate(${rot}deg) rotateX(${flip}deg) scale(${scale})`;
+  const cosF=Math.cos(flip*Math.PI/180);
+  const mirror=cosF<0?-1:1;
+  const pulse=1+0.28*(1-Math.abs(cosF));
+  jar.style.transform=`translate(calc(-50% + ${x}vw),calc(-50% + ${y}svh)) rotate(${rot}deg) rotateX(${flip}deg) scale(${scale*pulse*mirror},${scale*pulse})`;
   const idx=Math.round(p*(frames.length-1));
   frames.forEach((img,i)=>{const on=i===idx;
     img.style.opacity=on?1:0; img.style.visibility=on?'visible':'hidden';});
