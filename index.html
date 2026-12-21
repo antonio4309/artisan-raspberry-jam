@@ -621,23 +621,23 @@ try{
   const jar=new THREE.Group(); scene.add(jar);
   const jamMat=new THREE.MeshPhysicalMaterial({map:jamTexture(),roughness:.32,clearcoat:.7,clearcoatRoughness:.25,flatShading:true});
   // hexagonal faceted body like the real jar
-  const body=new THREE.Mesh(new THREE.CylinderGeometry(1.02,1.08,2.05,6,1),jamMat);
-  body.position.y=-0.42; body.rotation.y=Math.PI/6; jar.add(body);
-  const shoulder=new THREE.Mesh(new THREE.CylinderGeometry(0.78,1.02,0.42,6,1),jamMat);
-  shoulder.position.y=0.81; shoulder.rotation.y=Math.PI/6; jar.add(shoulder);
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(1.12,1.18,1.82,6,1),jamMat);
+  body.position.y=-0.34; body.rotation.y=Math.PI/6; jar.add(body);
+  const shoulder=new THREE.Mesh(new THREE.CylinderGeometry(0.80,1.12,0.40,6,1),jamMat);
+  shoulder.position.y=0.77; shoulder.rotation.y=Math.PI/6; jar.add(shoulder);
   const neck=new THREE.Mesh(new THREE.CylinderGeometry(0.78,0.78,0.22,48),jamMat);
-  neck.position.y=1.10; jar.add(neck);
+  neck.position.y=1.04; jar.add(neck);
   // glass sheen shell
   const glassMat=new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.13,roughness:.06,metalness:0,clearcoat:1,flatShading:true,depthWrite:false});
-  const glass=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.11,2.08,6,1,true),glassMat);
-  glass.position.y=-0.42; glass.rotation.y=Math.PI/6; jar.add(glass);
+  const glass=new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.21,1.85,6,1,true),glassMat);
+  glass.position.y=-0.34; glass.rotation.y=Math.PI/6; jar.add(glass);
   // labels front + back
   const labelMatF=new THREE.MeshStandardMaterial({map:labelTexture('front.webp'),roughness:.85});
-  const labelF=new THREE.Mesh(new THREE.CylinderGeometry(1.10,1.13,1.28,48,1,true,-1.12,2.24),labelMatF);
-  labelF.position.y=-0.48; jar.add(labelF);
+  const labelF=new THREE.Mesh(new THREE.CylinderGeometry(1.20,1.23,1.20,48,1,true,-1.12,2.24),labelMatF);
+  labelF.position.y=-0.42; jar.add(labelF);
   const labelMatB=new THREE.MeshStandardMaterial({map:labelTexture('back.webp'),roughness:.85});
-  const labelB=new THREE.Mesh(new THREE.CylinderGeometry(1.10,1.13,1.28,48,1,true,Math.PI-1.12,2.24),labelMatB);
-  labelB.position.y=-0.48; jar.add(labelB);
+  const labelB=new THREE.Mesh(new THREE.CylinderGeometry(1.20,1.23,1.20,48,1,true,Math.PI-1.12,2.24),labelMatB);
+  labelB.position.y=-0.42; jar.add(labelB);
   // black lid with ridges
   const lidCanvas=document.createElement('canvas'); lidCanvas.width=512; lidCanvas.height=64;
   const lg=lidCanvas.getContext('2d'); lg.fillStyle='#151515'; lg.fillRect(0,0,512,64);
@@ -647,10 +647,19 @@ try{
   lidTex.wrapS=THREE.RepeatWrapping; lidTex.repeat.set(4,1);
   const lidSide=new THREE.Mesh(new THREE.CylinderGeometry(0.96,0.96,0.42,64,1,true),
     new THREE.MeshStandardMaterial({map:lidTex,roughness:.38,metalness:.25}));
-  lidSide.position.y=1.40; jar.add(lidSide);
+  lidSide.position.y=1.34; jar.add(lidSide);
   const lidTop=new THREE.Mesh(new THREE.CylinderGeometry(0.96,0.96,0.07,64),
     new THREE.MeshPhysicalMaterial({color:0x111111,roughness:.28,clearcoat:.8}));
-  lidTop.position.y=1.63; jar.add(lidTop);
+  lidTop.position.y=1.57; jar.add(lidTop);
+  const lidRing=new THREE.Mesh(new THREE.TorusGeometry(0.62,0.045,12,64),
+    new THREE.MeshStandardMaterial({color:0x2c2c2c,roughness:.35,metalness:.3}));
+  lidRing.rotation.x=Math.PI/2; lidRing.position.y=1.61; jar.add(lidRing);
+  const lidCentre=new THREE.Mesh(new THREE.CylinderGeometry(0.30,0.30,0.05,48),
+    new THREE.MeshStandardMaterial({color:0x1e1e1e,roughness:.3,metalness:.3}));
+  lidCentre.position.y=1.61; jar.add(lidCentre);
+  const baseRim=new THREE.Mesh(new THREE.CylinderGeometry(1.16,1.20,0.16,6,1),
+    new THREE.MeshPhysicalMaterial({color:0x7a0d26,roughness:.15,clearcoat:1,flatShading:true}));
+  baseRim.position.y=-1.28; baseRim.rotation.y=Math.PI/6; jar.add(baseRim);
   jar.position.y=-0.08;
 
   const fb=document.getElementById('jarFallback');
