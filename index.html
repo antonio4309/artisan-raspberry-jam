@@ -54,7 +54,7 @@ h1,h2,h3,.anton{font-family:Anton,sans-serif;text-transform:uppercase;font-weigh
 
 /* ---------- pinned orange scroll (hero -> perspective) ---------- */
 .stage-wrap{height:540vh;position:relative}
-.stage{position:sticky;top:0;height:100svh;overflow:hidden;background:var(--orange)}
+.stage{position:sticky;top:0;height:100svh;overflow:hidden;background:var(--orange);perspective:1100px}
 .stage::before{content:"";position:absolute;inset:0;opacity:.05;pointer-events:none;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");}
 .stage::after{content:"";position:absolute;inset:auto -20% -35% -20%;height:70%;pointer-events:none;opacity:.18;
@@ -270,7 +270,7 @@ footer .legal{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap
       <img data-img="back.webp" src="" alt="" data-frame="3">
       <img data-img="side-ingredients.webp" src="" alt="" data-frame="4">
       <img data-img="front-right.webp" src="" alt="" data-frame="5">
-      <img data-img="top.webp" src="" alt="" data-frame="6">
+      <img data-img="front.webp" src="" alt="" data-frame="6">
       <img data-img="front.webp" src="" alt="" data-frame="7">
     </div>
 
@@ -456,23 +456,23 @@ const seg=(p,a,b)=>clamp((p-a)/(b-a));
 const ease=t=>t*t*(3-2*t);
 const lerp=(a,b,t)=>a+(b-a)*t;
 
-// jar keyframes: p, x(vw), y(svh), rotate(deg), scale
+// jar keyframes: p, x(vw), y(svh), rotateZ(deg), scale, flipX(deg end-over-end)
 const KEYS=[
-  [0.00,  0, 14,   0, .78],
-  [0.16,  4,  4, -10, .95],
-  [0.34,  0,  0, -38, 1.02],
-  [0.52, -2, -2,  24, 1.10],
-  [0.70,  2,  2, -64, 1.04],
-  [0.86,  6,  4, -86,  .94],
-  [1.00,  8,  6, -80,  .90],
+  [0.00,  0, 14,   0, .78,   0],
+  [0.16,  4,  4,  -6, .95, 120],
+  [0.34,  0,  0,   8, 1.02, 230],
+  [0.52, -2, -2, -46, 1.12, 360],
+  [0.70,  2,  2, -78, 1.02, 500],
+  [0.86,  6,  4, -84,  .94, 640],
+  [1.00,  8,  6, -80,  .90, 720],
 ];
 function keyAt(p){
   for(let i=0;i<KEYS.length-1;i++){
     const a=KEYS[i],b=KEYS[i+1];
     if(p<=b[0]){const t=ease(seg(p,a[0],b[0]));
-      return [lerp(a[1],b[1],t),lerp(a[2],b[2],t),lerp(a[3],b[3],t),lerp(a[4],b[4],t)];}
+      return [lerp(a[1],b[1],t),lerp(a[2],b[2],t),lerp(a[3],b[3],t),lerp(a[4],b[4],t),lerp(a[5],b[5],t)];}
   }
-  const l=KEYS[KEYS.length-1];return [l[1],l[2],l[3],l[4]];
+  const l=KEYS[KEYS.length-1];return [l[1],l[2],l[3],l[4],l[5]];
 }
 function fade(el,p,on,off){
   const a=seg(p,on,on+.05)*(1-seg(p,off-.05,off));
@@ -485,16 +485,16 @@ const shadow=document.getElementById('jarShadow');
 function render(){
   const total=wrap.offsetHeight-innerHeight;
   const target=reduced?0:clamp(scrollY/total);
-  curP+=(target-curP)*0.09;
+  curP+=(target-curP)*0.13;
   if(Math.abs(target-curP)<0.0004)curP=target;
   const p=curP;
   const mobile=innerWidth<=760;
-  let [x,y,rot,scale]=keyAt(p);
+  let [x,y,rot,scale,flip]=keyAt(p);
   if(mobile){x*=0.4;}
-  jar.style.transform=`translate(calc(-50% + ${x}vw),calc(-50% + ${y}svh)) rotate(${rot}deg) scale(${scale})`;
-  const f=p*(frames.length-1);
-  frames.forEach((img,i)=>{const o=clamp(1-Math.abs(f-i)*1.6);
-    img.style.opacity=o; img.style.visibility=o>0.01?'visible':'hidden';});
+  jar.style.transform=`translate(calc(-50% + ${x}vw),calc(-50% + ${y}svh)) rotate(${rot}deg) rotateX(${flip}deg) scale(${scale})`;
+  const idx=Math.round(p*(frames.length-1));
+  frames.forEach((img,i)=>{const on=i===idx;
+    img.style.opacity=on?1:0; img.style.visibility=on?'visible':'hidden';});
   shadow.style.transform=`translateX(calc(-50% + ${x}vw)) scale(${lerp(.75,1.1,p)})`;
   shadow.style.opacity=lerp(.9,.4,p);
   if(reduced){els.h1.style.opacity=1;els.copy1.style.opacity=1;}
